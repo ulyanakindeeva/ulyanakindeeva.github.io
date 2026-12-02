@@ -1,0 +1,101 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тренажёр · Математика 5</title><style>*{box-sizing:border-box}body{margin:0;background:white;color:#142722;font:17px/1.55 system-ui,sans-serif}header{border-bottom:1px solid #e0ebe5;padding:14px max(4vw,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{font-weight:750;white-space:nowrap}.brand b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#0b624c;color:white;margin-right:7px;font-size:24px}nav,.actions{display:flex;flex-wrap:wrap;gap:8px}main{max-width:1168px;margin:auto;padding:32px 24px 60px}.hero{background:#eaf6ef;border:1px solid #d8ebe0;border-radius:24px;padding:clamp(24px,5vw,55px);display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px}.eyebrow{font-size:14px;font-weight:750;color:#17644e;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.055em;line-height:1.05;margin:12px 0 16px}h2{line-height:1.18;letter-spacing:-.03em;margin:0 0 12px}h3{margin:0 0 5px;line-height:1.25}p{margin:0 0 16px}.muted,small{color:#486158}.hero p{max-width:550px}.seal{font:italic clamp(58px,10vw,123px)/1 Georgia;color:#14644e;padding:0 25px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}.card,.task{border:1px solid #dce8e0;border-radius:16px;padding:20px;background:white}.section{margin-top:32px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tag{border-radius:100px;padding:4px 10px;background:#edf6f0;font-size:14px;color:#225e4d}.num{color:#17654f;font-weight:750;margin-right:8px}.stack{display:grid;gap:12px}.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}label{display:grid;gap:5px;font-weight:650;font-size:15px}button,input,select{font:inherit;border:1px solid #c9dcd1;border-radius:10px;background:white;color:inherit;padding:8px 12px;max-width:100%}button{cursor:pointer;font-weight:650}button:hover{background:#eaf6ef}button.active,button.primary{background:#0b624c;color:white;border-color:#0b624c}button.primary:hover{background:#084c3a}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #59a98e;outline-offset:2px}button:disabled{opacity:.6;cursor:default}nav button{border-color:transparent}math{font-size:1.25em;vertical-align:middle}.task p{margin:8px 0 12px}.feedback{font-weight:650;margin-left:8px}.bad{color:#a12a29}.good{color:#0b624c}details{margin-top:12px}summary{cursor:pointer;font-weight:650}ol{padding-left:25px}a{color:#0b624c}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #dae8df}.scroll{overflow:auto}#print{display:none}@media(max-width:630px){.seal{display:none}.hero{grid-template-columns:1fr}main{padding:20px 14px}nav{gap:2px}nav button{padding:6px 8px}}@media print{header,main{display:none}#print{display:block;font:13pt/1.45 Georgia,serif;color:black}.print-task{break-inside:avoid;margin:0 0 20px}.line{border-bottom:1px solid #aaa;height:25px}h1{font-size:24pt}@page{margin:15mm}}
+</style><header><div class="brand"><b>∑</b> Математика 5</div><span>Тренажёр для учеников</span></header><main><section class="hero"><div><div class="eyebrow">5 класс · Контрольная № 2</div><h1>Практика по математике</h1><p>Выбери тему или начни с трёх примеров на смешанные числа. После решения проверь свой ответ.</p></div><div class="seal" aria-hidden="true"><math><mfrac><mn>3</mn><mn>7</mn></mfrac></math></div></section><form id="settings" class="card section controls"><label>Тема<select id="topic"></select></label><label>Уровень<select id="level"><option>Базовый</option><option>Повышенный</option></select></label><label>Количество<input id="count" type="number" min="1" max="20" value="3" required></label><button class="primary">Новый вариант</button></form><section class="section"><h2 id="name"></h2><p id="score" role="status"></p><div id="tasks" class="stack"></div></section></main><script>"use strict";
+const topics = [
+ ["Скобки","Восстанавливаем порядок действий и проверяем равенство.",4,"Пересчитай обе части после переноса скобки."],
+ ["Степени и порядок действий","Считаем степени, затем действия в скобках и остальное выражение.",5,"Сначала вычисли каждую степень отдельно."],
+ ["Смешанные числа","Складываем и вычитаем дробные части с одинаковыми знаменателями.",5,"Если дробной части при вычитании не хватает, займи единицу."],
+ ["Три группы","Выражаем размеры трёх групп через одну величину.",7,"Выбери за одну часть численность первой группы."],
+ ["Доли и остаток","Различаем долю всего маршрута и долю оставшегося пути.",9,"Начни с конца. Найди остаток до последнего этапа."],
+ ["Дробные неравенства","Приводим границы к одному знаменателю и перечисляем решения.",6,"Проверь, входят ли числа на границах в ответ."]
+];
+const modes = ["Тренировка","Самостоятельная","Домашнее задание","Контрольная"];
+const levels = ["Базовый","Повышенный"];
+const byId = id => document.getElementById(id);
+const html = x => String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const math = x => '<math>'+x+'</math>';
+const n=x=>'<mn>'+x+'</mn>', o=x=>'<mo>'+html(x)+'</mo>', frac=(a,b)=>'<mfrac><mrow>'+a+'</mrow>'+n(b)+'</mfrac>', f=(a,b)=>frac(n(a),b), pow=(a,b)=>'<msup>'+n(a)+n(b)+'</msup>';
+const mix=(a,b,c)=>n(a)+f(b,c);
+const random=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const sum=(a,b)=>a+b;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const ratio=(a,b)=>{const g=gcd(Math.abs(a),b);return [a/g,b/g]};
+const pretty=(a,b)=>{const [p,q]=ratio(a,b);return q===1?n(p):(p>=q?n(Math.floor(p/q)):"")+f(p%q,q)};
+function task(t,l,i){
+ const advanced=l===1;
+ let body,key,answer,kind="number";
+ if(t===0){
+  const a=random(2,advanced?12:7), b=random(2,8), c=random(2,9), d=random(2,5), tail=random(1,7);
+  const end=advanced?o("−")+n(d)+o("+")+n(tail):o("+")+n(tail);
+  const left=(advanced?(a+b*c-d+tail):(a+b*c+tail));
+  body="Передвиньте закрывающую скобку. После какого числа её надо поставить? "+math(o("(")+n(a)+o("+")+n(b)+o(")")+o("·")+n(c)+end+o("=")+n(left));
+  if(c===b || c===a || c===tail || advanced && c===d || advanced && d===tail)return task(t,l,i);
+  key=c;answer=math(o("(")+n(a)+o("+")+n(b)+o("·")+n(c)+o(")")+end+o("=")+n(left));
+ }else if(t===1){
+  const a=random(3,9),b=random(2,5),c=random(2,8),d=random(2,7),e=random(2,7);
+  body="Вычислите. "+math(o("(")+pow(a,2)+o("+")+pow(b,advanced?3:2)+o(")")+o("·")+n(c)+o("−")+n(d**2*e)+o(":")+pow(d,2));
+  key=(a*a+b**(advanced?3:2))*c-e;answer=math(n(key));
+ }else if(t===2){
+  const d=random(7,23),a=random(7,29),b=random(1,6),p=random(1,d-1),q=random(1,d-1),r=random(1,d-1),plus=i%2===0;
+  let expression=mix(a,p,d)+o(plus?"+":"−")+(advanced?f(q,d):mix(b,q,d));
+  if(advanced)expression+=o("+")+mix(b,r,d);
+  body="Вычислите. "+math(expression);
+  const value=a*d+p+(plus?1:-1)*(advanced?q:b*d+q)+(advanced?b*d+r:0);
+  key=ratio(value,d);kind="fraction";answer=math(pretty(value,d));
+ }else if(t===3){
+  const x=random(4,16),m=random(2,advanced?5:3),delta=random(2,7)*(advanced&&i%2?-1:1), y=m*x,z=y+delta;
+  body=`На трёх полках ${x+y+z} книг. На второй полке в ${m} раза больше книг, чем на первой. На третьей на ${Math.abs(delta)} книг ${delta>0?"больше":"меньше"}, чем на второй. Сколько книг на каждой полке? Запишите три числа через пробел в порядке полок.`;
+  key=[x,y,z];kind="list";answer=key.join(", ")+" книг";
+ }else if(t===4){
+  const d=random(8,14),p=random(2,3),q=random(2,4),k=random(2,4),unit=random(4,9),extra=random(2,6);
+  const total=d*k*unit,rest=(d-p-q)*k*unit;
+  body="В первый день туристы прошли "+math(f(p,d))+" всего маршрута, во второй — "+math(f(q,d))+" всего маршрута. ";
+  if(advanced)body+="Затем прошли "+math(f(1,k))+" остатка и ещё "+extra+" км. После этого осталось "+(rest-rest/k-extra)+" км. ";
+  else body+="После двух дней осталось "+rest+" км. ";
+  body+="Найдите длину маршрута в километрах.";key=total;answer=math(n(total))+" км";
+ }else{
+  const d=random(5,9),k=advanced?2:1,b=random(4,10),lo=d+random(1,4),hi=random(3,4);
+  body="Запишите через пробел все натуральные числа, подходящие вместо звёздочки. "+math(f(lo,d)+o("<")+frac((k===2?n(2)+o("·"):"")+o("★")+o("+")+n(b),d)+o("<")+n(hi));
+  key=Array.from({length:hi*d},(_,j)=>j+1).filter(x=>lo<k*x+b&&k*x+b<hi*d);kind="set";answer=key.join(", ");
+ }
+ return {t,l,body,key,answer,kind,points:t>=3?2:1};
+}
+function match(q,raw){
+ const s=raw.trim().replace(/−/g,"-");
+ if(!s)return false;
+ if(q.kind==="list"||q.kind==="set"){
+  const a=s.split(/[\s,;]+/).map(Number);
+  if(q.kind==="set")a.sort((x,y)=>x-y);
+  return a.length===q.key.length&&a.every((x,i)=>x===q.key[i]);
+ }
+ if(q.kind==="number")return /^-?\d+$/.test(s)&&Number(s)===q.key;
+ const parts=s.match(/^(?:(\d+)\s+)?(\d+)(?:\s*\/\s*(\d+))?$/);
+ if(!parts || parts[1]&&!parts[3] || Number(parts[3])===0)return false;
+ const d=Number(parts[3]||1), a=Number(parts[1]||0)*d+Number(parts[2]);
+ return a*q.key[1]===d*q.key[0];
+}
+const topic=byId("topic"), level=byId("level"), count=byId("count");
+topic.innerHTML='<option value="-1">Все темы</option>'+topics.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('');
+const storageKey="student-practice-v1";
+let session=null; try {session=JSON.parse(localStorage.getItem(storageKey)||'null')} catch {}
+const persist=()=>{try {localStorage.setItem(storageKey,JSON.stringify(session))} catch {}};
+function start(){
+ const t=Number(topic.value),l=level.selectedIndex;
+ session={t,l,questions:Array.from({length:Number(count.value)},(_,i)=>({...task(t===-1?i%6:t,l,i),raw:"",checked:false}))};
+ persist();draw();
+}
+function statusText(q){
+ if(!q.checked)return "";
+ return match(q,q.raw)?"Верно!":"Попробуй ещё раз. "+topics[q.t][3];
+}
+function score(){byId("score").textContent="Решено верно: "+session.questions.filter(q=>q.checked&&match(q,q.raw)).length+" из "+session.questions.length}
+function draw(){
+ const {t,l,questions}=session;
+ byId("name").textContent=(t===-1?"Все темы":topics[t][0])+" · "+levels[l].toLowerCase()+" уровень";
+ byId("tasks").innerHTML=questions.map((q,i)=>`<form class="task" data-i="${i}"><strong>Задание ${i+1}</strong><p>${q.body}</p><label>Твой ответ<input required autocomplete="off" value="${html(q.raw)}" placeholder="${q.kind==="fraction"?"Например, 2 1/3":q.kind==="number"?"Введи число":"Числа через пробел"}"></label><p></p><button>Проверить</button><span class="feedback" role="status">${statusText(q)}</span></form>`).join("");
+ score();
+}
+byId("settings").onsubmit=e=>{e.preventDefault();start()};
+byId("tasks").oninput=e=>{const form=e.target.form,q=session.questions[Number(form.dataset.i)];q.raw=e.target.value;q.checked=false;form.querySelector(".feedback").textContent="";persist();score()};
+byId("tasks").onsubmit=e=>{e.preventDefault();const form=e.target,q=session.questions[Number(form.dataset.i)];q.checked=true;form.querySelector(".feedback").textContent=statusText(q);persist();score()};
+if(session){topic.value=session.t;level.selectedIndex=session.l;count.value=session.questions.length;draw()}else{topic.value=2;start()}
+</script></html>
