@@ -54,7 +54,22 @@ function challenge(t){
  answer=kind==="fraction"?math(pretty(...key)):Array.isArray(key)?key.join(", "):math(n(key));
  return {t,l:2,body,key,kind,answer,points:t>=3?2:1};
 }
-function task(t,l,i){
+function motionProblem(style){
+ const d=random(7,10), p=random(1,3), q=random(2,3), unit=random(1,2);
+ const total=d*d*unit, rest=(d-p-q)*d*unit, step=random(1,2);
+ const after=rest-step*rest/d, extra=random(2,Math.min(5,after-1)), last=after-extra;
+ const first=math(f(p,d)), second=math(f(q,d)), part=math(f(step,d));
+ const variants=[
+  `В первый день туристы прошли ${first} всего маршрута, во второй — ${second} всего маршрута. Затем они прошли ${part} оставшегося пути и ещё ${extra} км. До финиша осталось ${last} км. Какова длина маршрута в километрах?`,
+  `Из двух посёлков навстречу друг другу выехали велосипедисты. К полудню один проехал ${first} расстояния между посёлками, другой — ${second} того же расстояния. После полудня первый проехал ${part} разделявшего их в полдень расстояния, а второй — ${extra} км. Между ними ещё ${last} км. Сколько километров между посёлками?`,
+  `На схеме автобусного маршрута участок от вокзала до школы занимает ${first} всего пути, а от школы до моста — ${second} всего пути. От моста до развилки автобус проезжает ${part} пути от моста до конечной. За развилкой до конечной два участка: ${extra} км по лесу и ${last} км вдоль реки. Сколько километров от вокзала до конечной?`,
+  `Лыжник до первого привала прошёл ${first} круга, а между первым и вторым привалами — ${second} круга. После второго привала он прошёл ${part} оставшейся дистанции. Здесь тренер сказал: «Пройди ещё ${extra} км, и до конца круга останется ${last} км». Найдите длину круга в километрах.`,
+  `До первого буя катер прошёл ${first} всего пути от пристани до маяка, а от первого буя до второго — ${second} всего пути. От второго буя до скалы — ${part} расстояния от второго буя до маяка. От скалы катер прошёл ${extra} км до грота и последние ${last} км до маяка. Сколько километров от пристани до маяка?`
+ ];
+ return {t:4,l:1,body:variants[style],key:total,kind:"number",answer:math(n(total))+" км",points:2};
+}
+function task(t,l,i,motionStyle){
+ if(t===4&&l===1)return motionProblem(motionStyle??random(0,4));
  if(l===2)return challenge(t);
  const advanced=l===1;
  let body,key,answer,kind="number";
@@ -120,7 +135,8 @@ if(session){
 }
 function start(){
  const t=Number(topic.value),l=level.selectedIndex;
- session={t,l,questions:Array.from({length:Number(count.value)},(_,i)=>({...task(t===-1?i%6:t,l,i),raw:"",checked:false}))};
+ const firstMotionStyle=random(0,4);
+ session={t,l,questions:Array.from({length:Number(count.value)},(_,i)=>({...task(t===-1?i%6:t,l,i,(firstMotionStyle+(t===-1?Math.floor(i/6):i))%5),raw:"",checked:false}))};
  persist();draw();
 }
 function statusText(q){
